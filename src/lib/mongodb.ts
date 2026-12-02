@@ -10,7 +10,13 @@ export function getMongoClient(): Promise<MongoClient> | null {
   if (!uri) return null;
 
   if (!globalForMongo.mongoClientPromise) {
-    globalForMongo.mongoClientPromise = new MongoClient(uri).connect();
+    globalForMongo.mongoClientPromise = Promise.resolve()
+      .then(() => new MongoClient(uri).connect())
+      .catch((error) => {
+        // 실패한 연결을 계속 재사용하지 않도록 비워서, 다음 요청 때 다시 연결을 시도합니다.
+        globalForMongo.mongoClientPromise = undefined;
+        throw error;
+      });
   }
   return globalForMongo.mongoClientPromise;
 }
