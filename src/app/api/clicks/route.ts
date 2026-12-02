@@ -1,8 +1,37 @@
+import { connection } from "next/server";
 import { profile } from "@/data/profile";
 import { getMongoClient } from "@/lib/mongodb";
 
+type ClickDoc = { _id: string; count: number };
+
 const linkIds = new Set(profile.links.map((link) => link.id));
 
+async function getClicksCollection() {
+  const clientPromise = getMongoClient();
+  if (!clientPromise) return null;
+  const client = await clientPromise;
+  return client
+    .db(process.env.MONGODB_DB ?? "linknamu")
+    .collection<ClickDoc>("clicks");
+}
+
+const notConfigured = () =>
+  Response.json({ error: "MONGODB_URI가 설정되지 않았습니다." }, { status: 503 });
+
+// 모든 링크의 현재 클릭 수를 한 번에 돌려줍니다. 예: { counts: { github: 3 } }
+export async function GET() {
+  // 빌드 때 미리 만들어두지 않고, 요청할 때마다 최신 값을 읽습니다.
+  await connection();
+
+  const clicks = await getClicksCollection();
+  if (!clicks) return notConfigured();
+
+  const docs = await clicks.find({ _id: { $in: [...linkIds] } }).toArray();
+  const counts = Object.fromEntries(docs.map((doc) => [doc._id, doc.count]));
+  return Response.json({ counts });
+}
+
+// 클릭한 링크의 클릭 수를 1 늘립니다. 본문: { linkId: "github" }
 export async function POST(request: Request) {
   let linkId: unknown;
   try {
@@ -15,19 +44,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "알 수 없는 링크입니다." }, { status: 400 });
   }
 
-  const clientPromise = getMongoClient();
-  if (!clientPromise) {
-    return Response.json(
-      { error: "MONGODB_URI가 설정되지 않았습니다." },
-      { status: 503 },
-    );
-  }
+  const clicks = await getClicksCollection();
+  if (!clicks) return notConfigured();
 
-  const client = await clientPromise;
-  await client
-    .db(process.env.MONGODB_DB ?? "linknamu")
-    .collection<{ _id: string; count: number }>("clicks")
-    .updateOne({ _id: linkId }, { $inc: { count: 1 } }, { upsert: true });
-
+  await clicks.updateOne({ _id: linkId }, { $inc: { count: 1 } }, { upsert: true });
   return Response.json({ ok: true });
 }
