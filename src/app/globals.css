@@ -1,20 +1,30 @@
 @import "tailwindcss";
 
+/* Tailwind v4는 기본적으로 (hover: hover) 기기에서만 호버를 켭니다.
+   터치스크린 노트북 등에서도 호버가 보이도록 항상 :hover로 동작하게 합니다. */
+@custom-variant hover (&:hover);
+
 :root {
-  --background: #f5f5f4;
-  --foreground: #171717;
+  --background: #f3f8fd;
+  --foreground: #1f2a37;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), "Apple SD Gothic Neo", "Malgun Gothic",
-    sans-serif;
+  font-family: var(--font-sans);
+  /* 아주 옅은 하늘색 → 연한 파랑. 위에 깔린 은은한 빛 번짐이 유리 카드 뒤로 비쳐 보입니다. */
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgb(255 255 255 / 0.9), transparent 40%),
+    radial-gradient(circle at 90% 35%, rgb(165 205 255 / 0.45), transparent 45%),
+    radial-gradient(circle at 10% 85%, rgb(180 225 245 / 0.55), transparent 45%),
+    linear-gradient(170deg, #f3f8fd 0%, #dfecfa 55%, #c9dcf5 100%);
+  background-attachment: fixed;
 }

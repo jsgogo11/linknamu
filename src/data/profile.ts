@@ -1,7 +1,9 @@
 export type LinkItem = {
   id: string;
   title: string;
-  url: string;
+  emoji: string;
+  // 주소가 아직 없으면 비워두세요. 클릭되지 않는 빈 칸으로 보입니다.
+  url?: string;
 };
 
 export type Profile = {
@@ -11,14 +13,14 @@ export type Profile = {
   links: LinkItem[];
 };
 
-// 보여주기용 더미 값입니다. 실제 프로필과 링크로 바꿔주세요.
 export const profile: Profile = {
-  name: "김클로",
-  bio: "세계 최강 바이브코더",
+  name: "김개발",
+  bio: "풀스택 개발자 | 요즘에는 AI 개발에 관심이 많아요",
   image: "/profile.svg",
   links: [
-    { id: "github", title: "GitHub", url: "https://github.com" },
-    { id: "linkedin", title: "LinkedIn", url: "https://www.linkedin.com" },
-    { id: "blog", title: "Blog", url: "https://example.com" },
+    { id: "github", title: "깃허브", emoji: "🎡", url: "https://github.com/jsgogo11" },
+    { id: "blog", title: "블로그", emoji: "🎠" },
+    { id: "email", title: "이메일", emoji: "🥽" },
+    { id: "instagram", title: "인스타그램", emoji: "👑" },
   ],
 };
